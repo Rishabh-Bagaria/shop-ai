@@ -1,0 +1,20 @@
+export function notFoundHandler(req, res) {
+  res.status(404).json({
+    error: 'Not found',
+    path: req.originalUrl
+  });
+}
+
+export function errorHandler(err, req, res, next) {
+  const status = err.status || 500;
+  const message = err.message || 'Internal server error';
+
+  if (status >= 500) {
+    console.error(`[${req.requestId}]`, err);
+  }
+
+  res.status(status).json({
+    error: message,
+    requestId: req.requestId
+  });
+}
