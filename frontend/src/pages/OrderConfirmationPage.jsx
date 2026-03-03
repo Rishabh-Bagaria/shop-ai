@@ -1,123 +1,102 @@
-import { useParams, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { CheckCircle, Loader2, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { fetchOrderById, fetchOrderItemsByOrderId } from '@/integrations/api/orders';
-import { Separator } from '@/components/ui/separator';
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { fetchOrderById, fetchOrderItemsByOrderId } from "@/integrations/api/orders";
+
 export default function OrderConfirmationPage() {
-  const {
-    id
-  } = useParams();
-  const {
-    data: order,
-    isLoading
-  } = useQuery({
-    queryKey: ['order', id],
+  const { id } = useParams();
+
+  const { data: order, isLoading } = useQuery({
+    queryKey: ["order", id],
     queryFn: () => fetchOrderById(id),
-    enabled: !!id
+    enabled: Boolean(id)
   });
-  const {
-    data: orderItems
-  } = useQuery({
-    queryKey: ['order-items', id],
+
+  const { data: orderItems } = useQuery({
+    queryKey: ["order-items", id],
     queryFn: () => fetchOrderItemsByOrderId(id),
-    enabled: !!id
+    enabled: Boolean(id)
   });
+
   if (isLoading) {
-    return /*#__PURE__*/_jsx("div", {
-      className: "flex items-center justify-center min-h-[60vh]",
-      children: /*#__PURE__*/_jsx(Loader2, {
-        className: "h-8 w-8 animate-spin text-primary"
-      })
-    });
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
   }
+
   if (!order) {
-    return /*#__PURE__*/_jsxs("div", {
-      className: "container py-20 text-center space-y-4",
-      children: [/*#__PURE__*/_jsx("p", {
-        className: "text-destructive",
-        children: "Order not found."
-      }), /*#__PURE__*/_jsx(Button, {
-        asChild: true,
-        variant: "outline",
-        children: /*#__PURE__*/_jsx(Link, {
-          to: "/",
-          children: "Back to Shop"
-        })
-      })]
-    });
+    return (
+      <div className="container space-y-4 py-20 text-center">
+        <p className="text-destructive">Order not found.</p>
+        <Button asChild variant="outline">
+          <Link to="/">Back to Shop</Link>
+        </Button>
+      </div>
+    );
   }
-  return /*#__PURE__*/_jsxs("div", {
-    className: "container max-w-lg py-12 text-center space-y-6 animate-slide-up",
-    children: [/*#__PURE__*/_jsx("div", {
-      className: "inline-flex h-16 w-16 items-center justify-center rounded-full bg-success/10 mx-auto",
-      children: /*#__PURE__*/_jsx(CheckCircle, {
-        className: "h-8 w-8 text-success"
-      })
-    }), /*#__PURE__*/_jsxs("div", {
-      children: [/*#__PURE__*/_jsx("h1", {
-        className: "text-2xl font-display font-bold",
-        children: "Order Confirmed!"
-      }), /*#__PURE__*/_jsxs("p", {
-        className: "text-muted-foreground mt-1",
-        children: ["Order ID: ", /*#__PURE__*/_jsx("code", {
-          className: "text-xs bg-muted px-1.5 py-0.5 rounded",
-          children: order.id.slice(0, 8)
-        })]
-      })]
-    }), /*#__PURE__*/_jsxs("div", {
-      className: "rounded-lg border border-border bg-card p-5 text-left space-y-3",
-      children: [/*#__PURE__*/_jsx("h2", {
-        className: "font-display font-semibold",
-        children: "Details"
-      }), /*#__PURE__*/_jsxs("div", {
-        className: "text-sm space-y-1",
-        children: [/*#__PURE__*/_jsxs("p", {
-          children: [/*#__PURE__*/_jsx("span", {
-            className: "text-muted-foreground",
-            children: "Name:"
-          }), " ", order.customer_name]
-        }), /*#__PURE__*/_jsxs("p", {
-          children: [/*#__PURE__*/_jsx("span", {
-            className: "text-muted-foreground",
-            children: "Email:"
-          }), " ", order.email]
-        }), /*#__PURE__*/_jsxs("p", {
-          children: [/*#__PURE__*/_jsx("span", {
-            className: "text-muted-foreground",
-            children: "Address:"
-          }), " ", order.address]
-        })]
-      }), orderItems && orderItems.length > 0 && /*#__PURE__*/_jsxs(_Fragment, {
-        children: [/*#__PURE__*/_jsx(Separator, {}), /*#__PURE__*/_jsx("div", {
-          className: "space-y-2",
-          children: orderItems.map(item => /*#__PURE__*/_jsxs("div", {
-            className: "flex justify-between text-sm",
-            children: [/*#__PURE__*/_jsxs("span", {
-              children: [item.title_snapshot, " \xD7 ", item.qty]
-            }), /*#__PURE__*/_jsxs("span", {
-              className: "font-medium",
-              children: ["\u20B9", (item.price_snapshot * item.qty).toLocaleString()]
-            })]
-          }, item.id))
-        })]
-      }), /*#__PURE__*/_jsx(Separator, {}), /*#__PURE__*/_jsxs("div", {
-        className: "flex justify-between font-display font-bold text-lg",
-        children: [/*#__PURE__*/_jsx("span", {
-          children: "Total"
-        }), /*#__PURE__*/_jsxs("span", {
-          children: ["\u20B9", Number(order.total).toLocaleString()]
-        })]
-      })]
-    }), /*#__PURE__*/_jsx(Button, {
-      asChild: true,
-      children: /*#__PURE__*/_jsxs(Link, {
-        to: "/",
-        children: [/*#__PURE__*/_jsx(ArrowLeft, {
-          className: "mr-2 h-4 w-4"
-        }), "Continue Shopping"]
-      })
-    })]
-  });
+
+  return (
+    <div className="container max-w-lg animate-slide-up space-y-6 py-12 text-center">
+      <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
+        <CheckCircle className="h-8 w-8 text-success" />
+      </div>
+
+      <div>
+        <h1 className="text-2xl font-display font-bold">Order Confirmed!</h1>
+        <p className="mt-1 text-muted-foreground">
+          Order ID: <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{order.id.slice(0, 8)}</code>
+        </p>
+      </div>
+
+      <div className="space-y-3 rounded-lg border border-border bg-card p-5 text-left">
+        <h2 className="font-display font-semibold">Details</h2>
+
+        <div className="space-y-1 text-sm">
+          <p>
+            <span className="text-muted-foreground">Name:</span> {order.customer_name}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Email:</span> {order.email}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Address:</span> {order.address}
+          </p>
+        </div>
+
+        {orderItems && orderItems.length > 0 && (
+          <>
+            <Separator />
+            <div className="space-y-2">
+              {orderItems.map((item) => (
+                <div key={item.id} className="flex justify-between text-sm">
+                  <span>
+                    {item.title_snapshot} × {item.qty}
+                  </span>
+                  <span className="font-medium">₹{(item.price_snapshot * item.qty).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        <Separator />
+
+        <div className="flex justify-between text-lg font-display font-bold">
+          <span>Total</span>
+          <span>₹{Number(order.total).toLocaleString()}</span>
+        </div>
+      </div>
+
+      <Button asChild>
+        <Link to="/">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Continue Shopping
+        </Link>
+      </Button>
+    </div>
+  );
 }

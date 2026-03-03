@@ -8,17 +8,18 @@ export function useAiChatState() {
     {
       role: 'assistant',
       content: welcomeMessage,
-      products: []
+      products: [],
+      meta: null
     }
   ]);
   const [aiState, setAiState] = useState(null);
 
   const appendUserMessage = (content) => {
-    setMessages((prev) => [...prev, { role: 'user', content, products: [] }]);
+    setMessages((prev) => [...prev, { role: 'user', content, products: [], meta: null }]);
   };
 
-  const appendAssistantMessage = ({ content, products = [] }) => {
-    setMessages((prev) => [...prev, { role: 'assistant', content, products }]);
+  const appendAssistantMessage = ({ content, products = [], meta = null }) => {
+    setMessages((prev) => [...prev, { role: 'assistant', content, products, meta }]);
   };
 
   const resetAiState = () => setAiState(null);
